@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Yumivra ❤️</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(-45deg,#ff0080,#ff4da6,#ff66cc,#ff99dd);
+    background-size:400% 400%;
+    animation:bg 10s ease infinite;
+    color:white;
+    text-align:center;
+}
+
+@keyframes bg{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+h1{
+    margin-top:15px;
+    font-size:3rem;
+    text-shadow:0 0 15px white;
+}
+
+#message{
+    margin-top:10px;
+    font-size:2rem;
+    font-weight:bold;
+    min-height:70px;
+    text-shadow:0 0 10px yellow;
+}
+
+#cake{
+    font-size:120px;
+    animation:bounce 2s infinite;
+    margin-top:20px;
+}
+
+@keyframes bounce{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-15px);}
+}
+
+video{
+    position:absolute;
+    bottom:20px;
+    right:20px;
+    width:300px;
+    border-radius:15px;
+    border:3px solid white;
+}
+
+.floating{
+    position:fixed;
+    pointer-events:none;
+    z-index:999;
+}
+
+#instruction{
+    margin-top:10px;
+    font-size:20px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎂 Happy Birthday Yumivra ❤️</h1>
+
+<div id="message">
+Show Your Hand ✋
+</div>
+
+<div id="cake">🎂</div>
+
+<div id="instruction">
+1️⃣ Finger = Birthday Wish<br>
+2️⃣ Fingers = Hearts ❤️<br>
+3️⃣ Fingers = Stars ⭐<br>
+🖐️ Full Hand = Ultimate Surprise 🎉
+</div>
+
+<video id="video" autoplay playsinline muted></video>
+
+<audio id="music" autoplay loop>
+    <source src="birthday.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const video = document.getElementById("video");
+const message = document.getElementById("message");
+
+let lastGesture = "";
+
+function speak(text){
+    speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.rate = 1;
+    speech.pitch = 1.1;
+    speech.volume = 1;
+    speechSynthesis.speak(speech);
+}
+
+function createHeart(){
+    const el = document.createElement("div");
+    el.className = "floating";
+    el.innerHTML = "❤️";
+    el.style.left = Math.random()*100 + "vw";
+    el.style.bottom = "-20px";
+    el.style.fontSize = (20+Math.random()*40)+"px";
+    document.body.appendChild(el);
+
+    el.animate([
+        {transform:"translateY(0)"},
+        {transform:"translateY(-120vh)"}
+    ],{
+        duration:5000
+    });
+
+    setTimeout(()=>el.remove(),5000);
+}
+
+function createStar(){
+    const el = document.createElement("div");
+    el.className = "floating";
+    el.innerHTML = "⭐";
+    el.style.left = Math.random()*100 + "vw";
+    el.style.top = Math.random()*100 + "vh";
+    el.style.fontSize = (20+Math.random()*30)+"px";
+
+    document.body.appendChild(el);
+
+    el.animate([
+        {opacity:0},
+        {opacity:1},
+        {opacity:0}
+    ],{
+        duration:2500
+    });
+
+    setTimeout(()=>el.remove(),2500);
+}
+
+function createBalloon(){
+    const el = document.createElement("div");
+    el.className = "floating";
+    el.innerHTML = "🎈";
+    el.style.left = Math.random()*100 + "vw";
+    el.style.bottom = "-50px";
+    el.style.fontSize = "60px";
+
+    document.body.appendChild(el);
+
+    el.animate([
+        {transform:"translateY(0)"},
+        {transform:"translateY(-130vh)"}
+    ],{
+        duration:8000
+    });
+
+    setTimeout(()=>el.remove(),8000);
+}
+
+function grandCelebration(){
+
+    for(let i=0;i<80;i++){
+        setTimeout(createHeart,i*60);
+    }
+
+    for(let i=0;i<40;i++){
+        setTimeout(createBalloon,i*100);
+    }
+
+    for(let i=0;i<60;i++){
+        setTimeout(createStar,i*70);
+    }
+
+    confetti({
+        particleCount:300,
+        spread:180,
+        origin:{y:0.6}
+    });
+
+    setTimeout(()=>{
+        confetti({
+            particleCount:250,
+            spread:160
+        });
+    },1000);
+}
+
+function countFingers(lm){
+
+    let count = 0;
+
+    if(lm[8].y < lm[6].y) count++;
+    if(lm[12].y < lm[10].y) count++;
+    if(lm[16].y < lm[14].y) count++;
+    if(lm[20].y < lm[18].y) count++;
+
+    if(lm[4].x < lm[3].x) count++;
+
+    return count;
+}
+
+function onResults(results){
+
+    if(!results.multiHandLandmarks ||
+       results.multiHandLandmarks.length===0) return;
+
+    const landmarks = results.multiHandLandmarks[0];
+    const fingers = countFingers(landmarks);
+
+    if(fingers===1 && lastGesture!=="1"){
+        lastGesture="1";
+        message.innerHTML="🎉 Happy Birthday Yumivra ❤️";
+        speak("Happy Birthday Yumivra. May your day be filled with happiness and love.");
+    }
+
+    if(fingers===2 && lastGesture!=="2"){
+        lastGesture="2";
+        message.innerHTML="❤️ You Are My Love ❤️";
+
+        for(let i=0;i<30;i++){
+            setTimeout(createHeart,i*120);
+        }
+
+        speak("You are my love, my happiness, and my favorite person.");
+    }
+
+    if(fingers===3 && lastGesture!=="3"){
+        lastGesture="3";
+        message.innerHTML="⭐ You Are My Brightest Star ⭐";
+
+        for(let i=0;i<40;i++){
+            setTimeout(createStar,i*80);
+        }
+
+        speak("You are the brightest star in my life.");
+    }
+
+    if(fingers===5 && lastGesture!=="5"){
+        lastGesture="5";
+
+        message.innerHTML=
+        "💖 I Love You Happy Birthday Dear Wifey Yumivra ❤️";
+
+        grandCelebration();
+
+        speak(
+        "I love you. Happy Birthday Dear Wifey Yumivra. Thank you for filling my life with love, happiness, and beautiful memories. You mean the world to me."
+        );
+    }
+}
+
+const hands = new Hands({
+    locateFile:(file)=>
+    `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+});
+
+hands.setOptions({
+    maxNumHands:1,
+    modelComplexity:1,
+    minDetectionConfidence:0.7,
+    minTrackingConfidence:0.7
+});
+
+hands.onResults(onResults);
+
+const camera = new Camera(video,{
+    onFrame: async()=>{
+        await hands.send({image:video});
+    },
+    width:640,
+    height:480
+});
+
+camera.start();
+</script>
+
+</body>
+</html>
